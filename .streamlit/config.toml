@@ -6,7 +6,6 @@ secondaryBackgroundColor = "#ffffff"
 textColor = "#14213d"
 
 [server]
-headless = false
 maxUploadSize = 25
 
 [browser]
