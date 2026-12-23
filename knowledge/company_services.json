@@ -1,0 +1,20 @@
+{
+  "company": {
+    "name": "Technobuzz Systems",
+    "about": "IT company in Pune offering custom software development, cloud, AI solutions and digital marketing.",
+    "website": "https://technobuzzsystems.com",
+    "address": "Nanded City, Pune, Maharashtra 411041",
+    "phone": "+91 70666 66694",
+    "email": "info@technobuzzsystems.com"
+  },
+  "services": {
+    "Website Development": "Business websites and web applications, with .NET and Node.js backends.",
+    "Mobile Application Development": "Cross-platform mobile apps built with Flutter.",
+    "ERP Software Development": "ERP solutions that connect business operations in one system.",
+    "CRM Software Development": "Software to manage customers, enquiries and follow-ups.",
+    "Artificial Intelligence Solutions": "AI and machine learning integration, custom LLMs and automated workflows.",
+    "Business Process Automation": "Automating repetitive work and connecting systems through APIs.",
+    "Digital Marketing": "Digital marketing and SEO to grow online presence."
+  },
+  "policy": "No price list or delivery times are published. The team prepares a proposal after reviewing requirements."
+}
