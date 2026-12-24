@@ -3,6 +3,7 @@
 A turn-based voice sales assistant for Technobuzz Systems that answers service questions, collects enquiry details and saves confirmed leads to Google Sheets through n8n.
 
 ## Features
+- Hands-free two-way call: press Start call once, then talk and listen in turns; Interrupt button, or interrupt by voice with headphones
 - Voice recording, Groq Whisper speech-to-text, Edge TTS replies, typed input as backup
 - Context-aware answers from an editable knowledge file; conversation memory
 - Collects 7 details, validates Indian mobile numbers, reads them back before submitting
@@ -79,7 +80,7 @@ Live test:
 A public link lets anyone use your Groq quota and add leads, so share it carefully.
 
 ## Known limitations
-- Turn-based: tap to record, tap to stop. No full-duplex conversation or voice interruption.
+- The call takes turns (it is not full-duplex): a pause of about 1.3 seconds ends your turn, and noisy rooms can delay it. Interrupting by voice needs headphones.
 - Browser autoplay rules may require pressing play.
 - Edge TTS is an unofficial free service and can change or fail; text still works.
 - Free Groq limits apply.

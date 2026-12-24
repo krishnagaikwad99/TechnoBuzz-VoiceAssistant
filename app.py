@@ -1,4 +1,5 @@
 """Technobuzz AI Voice Sales Agent. Run with: streamlit run app.py"""
+import base64
 import hashlib
 from html import escape
 
@@ -9,6 +10,7 @@ from agent.memory import GREETING, Conversation
 from agent.sales_agent import AgentError, respond
 from integrations.n8n_client import WebhookError, submit_lead
 from utils.validators import FIELDS, NOT_SHARED, classify, missing_required, normalize_mobile
+from voice.call_mode import call_widget
 from voice.speech_to_text import SpeechError, transcribe
 from voice.text_to_speech import synthesize
 
@@ -29,6 +31,8 @@ state.setdefault("autoplay", False)
 state.setdefault("turn", 0)
 state.setdefault("heard", "")
 state.setdefault("notice", None)
+state.setdefault("call_handled", 0)
+state.setdefault("call_audio", None)
 convo: Conversation = state.convo
 
 
@@ -64,8 +68,26 @@ def handle(message: str, language: str) -> None:
     speak(reply, language)
 
 
+def call_turn(utterance: dict, language: str) -> None:
+    """One turn of the hands-free call. An empty recording means the call just started."""
+    state.notice, state.audio = None, None
+    if not utterance["audio"]:
+        speak(convo.messages[-1]["content"], "English" if len(convo.messages) == 1 else language)
+    else:
+        try:
+            with st.spinner("👂 Listening to your recording..."):
+                text = transcribe(base64.b64decode(utterance["audio"]), config.LANGUAGES[language]["code"])
+        except SpeechError as error:
+            state.notice = ("warning", str(error))
+        else:
+            handle(text, language)
+    # The call box plays this itself, so the normal audio player stays empty.
+    state.call_audio, state.audio, state.autoplay = state.audio, None, False
+    state.call_handled = utterance["id"]
+
+
 def reset() -> None:
-    for key in ("convo", "audio", "autoplay", "heard", "notice"):
+    for key in ("convo", "audio", "autoplay", "heard", "notice", "call_handled", "call_audio"):
         state.pop(key, None)
     state.turn += 1
 
@@ -82,9 +104,13 @@ with st.sidebar:
 chat_col, lead_col = st.columns([3, 2], gap="large")
 
 with chat_col:
-    st.markdown('<span class="state">🎙️ Tap the mic, speak, then tap stop</span>', unsafe_allow_html=True)
-    recording = st.audio_input("Record your message", key=f"mic_{state.turn}", label_visibility="collapsed")
+    utterance = call_widget(f"call_{convo.lead_id}", state.call_handled, state.call_audio)
+    with st.expander("Record one message manually instead"):
+        recording = st.audio_input("Record your message", key=f"mic_{state.turn}")
     typed = st.chat_input("Or type your message", max_chars=1000, key="typed")
+    if utterance and utterance["id"] != state.call_handled:
+        call_turn(utterance, language)
+        st.rerun()
     if recording is not None:
         audio = recording.getvalue()
         digest = hashlib.sha256(audio).hexdigest()
